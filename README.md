@@ -17,7 +17,7 @@ Ruins weather as they are placed:
 - about half the glass and glass panes are gone
 - most torches have burnt out
 
-Worlds saved by any version from 1.2.5 to 26.3 can be read. A ruin's blocks and signs are brought up to date by the game's own data fixers, the same upgrade an old world gets when it is opened.
+Worlds saved by any version from 1.2.5 up to the one this mod targets can be read. A ruin's blocks and signs are brought up to date by the game's own data fixers, the same upgrade an old world gets when it is opened.
 
 ## Making Echoes
 
