@@ -1,14 +1,26 @@
 #!/usr/bin/env python3
-"""Generate Past Echos' mod menu icon: a weathered wall, and the wall it used to be.
+"""Generate Past Echos' mod menu icon: a weathered stone brick house on a
+grassy hill at night, still mostly standing, and the ghost of the part it lost.
 
-What still stands is stone brick on grass, cracked and mossy and holed the way the mod's
-own weathering leaves a ruin. What is gone is drawn as a pale outline over it: the build
-the ruin is an echo of. Block textures are the vanilla jar's own, one block to sixteen
-pixels, eight blocks across.
+The house is whole but old, the way the mod weathers a build it brings into a
+new world: its bricks cracked and mossy, a spruce door, one window still
+glazed and the other's glass gone, a block fallen into the grass. Its roof has
+caved in at the near corner and the top of the wall under it is gone. Only that
+missing corner is drawn as a pale cyan echo in place, see-through and edged in
+light, so the ghost fills in what the ruin lost rather than standing over all
+of it. The night sky is there so the echo glows rather than fading into a pale
+one.
 
-Pure stdlib PNG reader and writer (zlib + struct) so it runs without Pillow, the same
-script generated art approach as the rest of the suite. Deterministic: re-running
-produces identical bytes.
+The scene is a handful of blocks rendered isometrically with a depth buffer,
+seen the way a Minecraft inventory block is drawn. Every face is a vanilla
+texture laid at 1:1 (one texture pixel to one icon pixel), sheared to the view,
+never resampled or smoothed; faces are lit top, left and right like the game's
+own block icons.
+
+Pure stdlib PNG reader and writer (zlib + struct) so it runs without Pillow,
+the same script generated art approach as the rest of the suite.
+Deterministic: re-running produces identical bytes. Source pixels are read
+straight out of the vanilla Minecraft jar.
 
 Usage: python3 generate_icon.py [path/to/minecraft.jar]
 """
@@ -23,12 +35,11 @@ import zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "src/main/resources/assets/past-echos-justfatlard/icon.png")
 
-CLEAR = (0, 0, 0, 0)
 _JAR = None
 
 
 def minecraft_version():
-    """The version this mod targets, so the sprite is cut from the same jar the
+    """The version this mod targets, so the icon is cut from the same jar the
     mod is built against rather than whatever happens to be cached."""
     path = os.path.join(HERE, "gradle.properties")
     if not os.path.exists(path):
@@ -193,103 +204,187 @@ def write_png(path, pixels):
 
 
 def shade(px, factor):
-    return tuple(min(255, int(c * factor)) for c in px[:3]) + (px[3],)
+    return (min(255, int(px[0] * factor)), min(255, int(px[1] * factor)),
+            min(255, int(px[2] * factor)), px[3])
 
 
-# The wall as it was built, rows top down, one character a block: B stone bricks, W window.
-BUILT = [
-    "........",
-    ".BBBBBB.",
-    ".BBBBBB.",
-    ".BWWBBB.",
-    ".BWWBBB.",
-    ".BBBBBB.",
-    ".BBBBBB.",
-    "GGGGGGGG",
-]
 
-# What still stands: the top broken off unevenly, the window knocked wider. Letters pick the
-# weathered block, as the mod's processor list does: c cracked, m mossy, b as laid.
-STANDING = [
-    "........",
-    "........",
-    ".m......",
-    ".b...c..",
-    ".c...bm.",
-    ".bmbcmb.",
-    ".mbcbbc.",
-    "GGGGGGGG",
-]
-
-BLOCKS = {
-    "b": "block/stone_bricks.png",
-    "c": "block/cracked_stone_bricks.png",
-    "m": "block/mossy_stone_bricks.png",
-}
-
-# The echo of what is gone: the same bricks, washed pale and seen through, outlined where the
-# lost wall met open air.
-ECHO_TINT = (190, 225, 255)
-ECHO_ALPHA = 110
-ECHO_EDGE = (215, 240, 255, 230)
+def tint(px, colour):
+    return (px[0] * colour[0] // 255, px[1] * colour[1] // 255,
+            px[2] * colour[2] // 255, px[3])
 
 
-def ghost(texture):
-    """A texture as the echo draws it: its light and dark kept, its colour washed to one pale tint."""
-    out = []
-    for row in texture:
-        line = []
-        for r, g, b, a in row:
-            lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255
-            k = 0.55 + 0.45 * lum
-            line.append(tuple(int(c * k) for c in ECHO_TINT) + (ECHO_ALPHA,))
-        out.append(line)
+
+
+SIZE = 128
+SKY = (0x1E, 0x2A, 0x4A, 0xFF)
+RIM = (0x16, 0x17, 0x1C, 0xFF)
+GRASS_TINT = (0x91, 0xBD, 0x59)
+TOP, LEFT, RIGHT = 1.0, 0.82, 0.6
+B = 16  # one block, in icon pixels: every texture is laid at 1:1
+
+
+class Canvas:
+    """A 128px square in the isometric view of a Minecraft inventory block: x
+    runs down to the right, z down to the left, y up, one unit to a screen
+    pixel. Faces are vanilla textures laid at 1:1, sheared to the view but
+    never resampled; a depth buffer sorts what hides what. Each pixel also
+    remembers which face of which box it came from, so a ghost can be edged."""
+
+    def __init__(self, ox, oy):
+        self.ox, self.oy = ox, oy
+        self.px = [[SKY] * SIZE for _ in range(SIZE)]
+        self.depth = [[None] * SIZE for _ in range(SIZE)]
+        self.face_id = [[None] * SIZE for _ in range(SIZE)]
+        self.boxes = 0
+
+    def put(self, sx, sy, d, colour, fid):
+        if 0 <= sx < SIZE and 0 <= sy < SIZE and colour[3]:
+            if self.depth[sy][sx] is None or d >= self.depth[sy][sx]:
+                self.depth[sy][sx] = d
+                self.px[sy][sx] = colour
+                self.face_id[sy][sx] = fid
+
+    def box(self, x0, y0, z0, w, h, d, left, right=None, top=None):
+        """A solid box from (x0, y0, z0), w along x, h up, d along z. left is
+        the texture of the face toward +z, right toward +x."""
+        right = right or left
+        top = top or left
+        self.boxes += 1
+        n = self.boxes
+        x1, y1, z1 = x0 + w, y0 + h, z0 + d
+        xs = [x - z for x in (x0, x1) for z in (z0, z1)]
+        ys = [(x + z) / 2 - y for x in (x0, x1) for z in (z0, z1) for y in (y0, y1)]
+        for sy in range(int(min(ys)) + self.oy - 1, int(max(ys)) + self.oy + 2):
+            for sx in range(min(xs) + self.ox - 1, max(xs) + self.ox + 1):
+                X = sx - self.ox + 0.5
+                Y = sy - self.oy + 0.5
+                s = 2 * (Y + y1)
+                x, z = (s + X) / 2, (s - X) / 2
+                if x0 <= x < x1 and z0 <= z < z1:
+                    self.face(sx, sy, x + y1 + z, top, int(x), int(z), TOP, (n, 0))
+                    continue
+                z = x1 - X
+                y = (x1 + z) / 2 - Y
+                if z0 <= z < z1 and y0 <= y < y1:
+                    self.face(sx, sy, x1 + y + z, right, int(z1 - z), int(y1 - y), RIGHT, (n, 1))
+                    continue
+                x = X + z1
+                y = (x + z1) / 2 - Y
+                if x0 <= x < x1 and y0 <= y < y1:
+                    self.face(sx, sy, x + y + z1, left, int(x - x0), int(y1 - y), LEFT, (n, 2))
+
+    def face(self, sx, sy, d, tex, u, v, light, fid):
+        c = shade(tex[v % len(tex)][u % len(tex[0])], light)
+        self.put(sx, sy, d, c, fid)
+
+    def drawn(self, x, y):
+        return 0 <= x < SIZE and 0 <= y < SIZE and self.depth[y][x] is not None
+
+
+def lay_ghost(c, g, base):
+    """Lay the ghost canvas g over the solid canvas c: a pale, see-through
+    copy of the lost house, drawn only where it stands in front of what is
+    still there, edged in a brighter line wherever one of its faces ends."""
+    out = [row[:] for row in base]
+    for y in range(SIZE):
+        for x in range(SIZE):
+            gd = g.depth[y][x]
+            if gd is None:
+                continue
+            cd = c.depth[y][x]
+            if cd is not None and cd >= gd:
+                continue
+            fid = g.face_id[y][x]
+            edge = any(not g.drawn(x + dx, y + dy) or g.face_id[y + dy][x + dx][1] != fid[1]
+                       or abs(g.depth[y + dy][x + dx] - gd) > 3
+                       for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)))
+            under = out[y][x]
+            if edge:
+                out[y][x] = GHOST_EDGE
+                continue
+            p = g.px[y][x]
+            lum = (p[0] * 3 + p[1] * 6 + p[2]) // 10
+            ghost = tuple(min(255, GHOST_BASE[i] + lum * GHOST_TINT[i] // 255) for i in range(3))
+            a = GHOST_ALPHA
+            out[y][x] = tuple((ghost[i] * a + under[i] * (255 - a)) // 255 for i in range(3)) + (255,)
     return out
 
 
+def rim(c, px):
+    out = [row[:] for row in px]
+    for y in range(SIZE):
+        for x in range(SIZE):
+            if c.depth[y][x] is not None:
+                continue
+            if any(c.drawn(x + dx, y + dy) for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1))):
+                out[y][x] = RIM
+    return out
+
+
+GHOST_BASE = (90, 170, 190)
+GHOST_TINT = (140, 90, 70)
+GHOST_ALPHA = 140
+GHOST_EDGE = (190, 255, 250, 255)
+
+WALL_H = 3
+WEATHERED = ["stone_bricks", "mossy_stone_bricks", "cracked_stone_bricks",
+             "stone_bricks", "cracked_stone_bricks", "mossy_stone_bricks",
+             "stone_bricks", "mossy_cobblestone"]
+# The dark inside of the house, seen through the doorway, windows and the hole.
+INTERIOR = [[(0x14, 0x14, 0x1A, 0xFF)] * 16 for _ in range(16)]
+# Wall blocks of a 3x3 house, (x, z, height) in blocks.
+GLAZED = {(0, 2, 1)}            # a window with its glass still in
+EMPTY = {(2, 1, 1)}             # a window whose glass is gone
+DOORWAY = {(1, 2, 0), (1, 2, 1)}
+GONE_WALL = {(2, 2, 2), (2, 1, 2)}  # the top of the near corner
+
+
+def gone_roof(layer, a, b):
+    """The roof is three stepped layers of half-block cells; the cells over
+    the near corner have fallen in."""
+    return a >= 4 and layer * 8 + b * 8 >= 24
+
+
+def textures():
+    t = {n: vanilla("block/%s.png" % n) for n in (
+        "stone_bricks", "mossy_stone_bricks", "cracked_stone_bricks", "mossy_cobblestone",
+        "grass_block_side", "grass_block_top", "spruce_planks", "glass",
+        "spruce_door_top", "spruce_door_bottom")}
+    t["grass_top"] = [[tint(p, GRASS_TINT) for p in row] for row in t["grass_block_top"]]
+    return t
+
+
 def build_icon():
-    canvas = [[CLEAR] * 128 for _ in range(128)]
-    textures = {key: vanilla(path)[:16] for key, path in BLOCKS.items()}
-    # 26.x bakes the green into the side texture, so it needs no tint.
-    textures["G"] = vanilla("block/grass_block_side.png")[:16]
-    echo = ghost(textures["b"])
-
-    def standing(bx, by):
-        return STANDING[by][bx] != "."
-
-    def gone(bx, by):
-        return 0 <= by < 8 and 0 <= bx < 8 and BUILT[by][bx] == "B" and not standing(bx, by)
-
-    def was_built(bx, by):
-        return 0 <= by < 8 and 0 <= bx < 8 and BUILT[by][bx] in "BW"
-
-    for by in range(8):
-        for bx in range(8):
-            key = STANDING[by][bx]
-            if key != ".":
-                tex = textures[key]
-                for y in range(16):
-                    for x in range(16):
-                        canvas[by * 16 + y][bx * 16 + x] = tex[y][x]
-            elif gone(bx, by):
-                # A block's outline only where it meets something that was not built, or that
-                # still stands: the echo is the lost wall's silhouette, not a grid of squares.
-                for y in range(16):
-                    for x in range(16):
-                        edge = False
-                        if y == 0 and not gone(bx, by - 1):
-                            edge = True
-                        if y == 15 and not gone(bx, by + 1) and not standing(bx, by + 1):
-                            edge = True
-                        if x == 0 and not gone(bx - 1, by):
-                            edge = True
-                        if x == 15 and not gone(bx + 1, by):
-                            edge = True
-                        canvas[by * 16 + y][bx * 16 + x] = ECHO_EDGE if edge else echo[y][x]
-    return canvas
+    t = textures()
+    c = Canvas(64, 74)
+    g = Canvas(c.ox, c.oy)
+    c.box(-B, -3 * B, -B, 5 * B, 3 * B, 5 * B, t["grass_block_side"], top=t["grass_top"])
+    c.box(2, 0, 2, 3 * B - 4, 3 * B - 2, 3 * B - 6, INTERIOR)
+    for i in range(3):
+        for k in range(3):
+            if (i, k) == (1, 1):
+                continue
+            for j in range(WALL_H):
+                if (i, k, j) in DOORWAY or (i, k, j) in EMPTY:
+                    continue
+                if (i, k, j) in GLAZED:
+                    c.box(i * B, j * B, k * B, B, B, B, t["glass"])
+                    continue
+                tex = t[WEATHERED[(i * 7 + k * 3 + j * 5) % len(WEATHERED)]]
+                (g if (i, k, j) in GONE_WALL else c).box(i * B, j * B, k * B, B, B, B, tex)
+    c.box(B, B, 2 * B + 10, B, B, 3, t["spruce_door_top"], top=INTERIOR)
+    c.box(B, 0, 2 * B + 10, B, B, 3, t["spruce_door_bottom"], top=INTERIOR)
+    # a stepped spruce roof, eaves out half a block, laid in half-block cells
+    for n in range(3):
+        for a in range(7):
+            for b in range(7 - 2 * n):
+                x, z = -4 + a * 8, -4 + n * 8 + b * 8
+                (g if gone_roof(n, a, b) else c).box(
+                    x, WALL_H * B + n * 8, z, 8, 8, 8, t["spruce_planks"])
+    c.box(3 * B + 3, 0, 2 * B + 2, B, B, B, t["mossy_cobblestone"])
+    return lay_ghost(c, g, rim(c, c.px))
 
 
 if __name__ == "__main__":
-    icon = build_icon()
-    assert len(icon) == 128 and len(icon[0]) == 128, "mod menu icons are 128x128"
-    write_png(OUT, icon)
+    write_png(OUT, build_icon())
