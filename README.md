@@ -16,6 +16,7 @@ Ruins weather as they are placed:
 - stone bricks crack or grow moss, and cobblestone grows moss
 - about half the glass and glass panes are gone
 - most torches have burnt out
+- about one block in ten has fallen away altogether
 
 Worlds saved by any version from 1.2.5 up to the one this mod targets can be read. A ruin's blocks and signs are brought up to date by the game's own data fixers, the same upgrade an old world gets when it is opened.
 
@@ -71,7 +72,7 @@ Unlike the rest of this suite, Past Echos needs no Pandorical. The ruins are ord
 
 ## Early Days
 
-This is 0.1.0. Telling a build from generated terrain is the hard part, and it is still being tuned: expect the odd ruin that is a scrap of a village rather than anything you built, and the odd build that is missed. Look over what `extract` prints before installing a world's echoes.
+This is 0.1. Telling a build from generated terrain is the hard part, and it is still being tuned: expect the odd ruin that is a scrap of a village rather than anything you built, and the odd build that is missed. Look over what `extract` prints before installing a world's echoes.
 
 ## Development
 
