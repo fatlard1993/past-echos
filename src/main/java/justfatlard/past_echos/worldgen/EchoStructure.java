@@ -13,7 +13,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.NoiseColumn;
+import net.minecraft.world.level.levelgen.NoiseColumn;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -24,6 +24,7 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 
+import net.minecraft.world.level.block.state.BlockState;
 /**
  * A ruin from the library, on dry ground that is near enough level under it (see {@link Siting}). The ruin is chosen
  * and turned by the structure's own random, so a seed puts the same ruins in the same places for
@@ -141,14 +142,10 @@ public class EchoStructure extends Structure {
 			}
 			LevelHeightAccessor heights = context.heightAccessor();
 			NoiseColumn column = context.chunkGenerator().getBaseColumn(x, z, heights, context.randomState());
-			int top = heights.getMinY() - 1;
-			for (int y = heights.getMaxY(); y >= heights.getMinY(); y--) {
-				if (!column.getBlock(y).isAir()) {
-					top = y;
-					break;
-				}
-			}
-			boolean wet = !column.getBlock(top).getFluidState().isEmpty();
+			// The column knows its own top; below it a solid block reads as SOLID (null), a fluid as itself
+			int top = Math.max(column.topBlockY(), heights.getMinY() - 1);
+			BlockState atTop = column.getBlock(top);
+			boolean wet = atTop != NoiseColumn.SOLID && !atTop.getFluidState().isEmpty();
 			both = ((long) top << 32) | (wet ? 1 : 0);
 			known.put(key, both);
 			return both;

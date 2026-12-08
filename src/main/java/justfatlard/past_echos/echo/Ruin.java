@@ -74,8 +74,7 @@ public record Ruin(String id, StructureTemplate template, int ground, int blocks
 		structure.put("palette", states);
 		structure.put("blocks", blocks);
 		structure.put("entities", new ListTag());
-		StructureTemplate template = new StructureTemplate();
-		template.load(BuiltInRegistries.BLOCK, structure);
+		StructureTemplate template = StructureTemplate.load(BuiltInRegistries.BLOCK, structure);
 		return Optional.of(new Ruin(id, template, ground, blocks.size()));
 	}
 
