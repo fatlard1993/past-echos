@@ -3,6 +3,9 @@
     "What you built in your old worlds turns up as weathered ruins in the new one."
   ],
   "versions": {
+    "0.1.3": [
+      "Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin."
+    ],
     "0.1.2": [
       "A smoke gametest: the mod loads, its mixins bind, and a world generates with its worldgen in it.",
       "A mod menu icon: a mossy stone brick house on a hill at night, mostly standing, the cyan ghost of its fallen roof corner filling the gap."
