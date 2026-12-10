@@ -1,0 +1,39 @@
+{
+  "sound": "minecraft:block.note_block.harp",
+  "volume": 0.35,
+  "pitch": 0.891,
+  "release": 0.9,
+  "treble": 0.6,
+  "pattern": [
+    {
+      "delay": 0,
+      "pitch": 1.0,
+      "volume": 1.0
+    },
+    {
+      "delay": 4,
+      "pitch": 0.841,
+      "volume": 1.0
+    },
+    {
+      "delay": 10,
+      "pitch": 1.0,
+      "volume": 0.5
+    },
+    {
+      "delay": 14,
+      "pitch": 0.841,
+      "volume": 0.5
+    },
+    {
+      "delay": 20,
+      "pitch": 1.0,
+      "volume": 0.25
+    },
+    {
+      "delay": 24,
+      "pitch": 0.841,
+      "volume": 0.25
+    }
+  ]
+}
