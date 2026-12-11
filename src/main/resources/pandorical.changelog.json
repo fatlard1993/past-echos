@@ -3,6 +3,9 @@
     "What you built in your old worlds turns up as weathered ruins in the new one."
   ],
   "versions": {
+    "0.1.4": [
+      "A Pandorical player's first visit to an echo plays a two-note phrase that fades back like an echo of itself, in place of the plain chime."
+    ],
     "0.1.3": [
       "Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin."
     ],
