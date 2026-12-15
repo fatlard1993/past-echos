@@ -8,7 +8,8 @@
     "justfatlard"
   ],
   "contact": {
-    "sources": "https://github.com/fatlard1993/past-echos"
+    "sources": "https://github.com/fatlard1993/past-echos",
+    "issues": "https://github.com/fatlard1993/past-echos/issues"
   },
   "license": "MIT",
   "icon": "assets/past-echos-justfatlard/icon.png",
