@@ -11,8 +11,7 @@
       "Runs on Minecraft 26.4."
     ],
     "0.1.2": [
-      "A smoke gametest: the mod loads, its mixins bind, and a world generates with its worldgen in it.",
-      "A mod menu icon: a mossy stone brick house on a hill at night, mostly standing, the cyan ghost of its fallen roof corner filling the gap."
+      "A smoke gametest: the mod loads, its mixins bind, and a world generates with its worldgen in it."
     ],
     "0.1.1": [
       "Read the ground under a ruin's footprint once per spot, not three times over for its top and whether it is wet."
