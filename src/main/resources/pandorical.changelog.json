@@ -1,7 +1,8 @@
 {
   "overview": [
-    "What you built in your old worlds turns up as weathered ruins in the new one."
+    "What you built in your old worlds turns up as weathered ruins in the new one: your first house, a friend's tower, the farm from years ago, half-fallen in a field."
   ],
+  "group": "The world",
   "versions": {
     "0.1.4": [
       "A Pandorical player's first visit to an echo plays a two-note phrase that fades back like an echo of itself, in place of the plain chime."

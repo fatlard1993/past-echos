@@ -1,8 +1,8 @@
 # Past Echos
 
-A Fabric mod that brings what you built in your old worlds into a new one, as weathered ruins.
+What you built in your old worlds turns up in the new one as weathered ruins: your first house, a friend's tower, the farm from years ago, standing half-fallen in a field.
 
-Point its preprocessor at your old saves and it finds what players built, by comparing each world against untouched terrain grown from the same seed. It cuts those builds out, and the mod scatters them through land the new world has not generated yet: your first house, a friend's tower, the farm from years ago, standing half-fallen in a field.
+Point its preprocessor at your old saves and it finds what players built, by comparing each world against untouched terrain grown from the same seed. It cuts those builds out, and the mod scatters them through land the new world has not generated yet.
 
 ## In the World
 
@@ -20,7 +20,17 @@ Ruins weather as they are placed:
 
 Worlds saved by any version from 1.2.5 up to the one this mod targets can be read. A ruin's blocks and signs are brought up to date by the game's own data fixers, the same upgrade an old world gets when it is opened.
 
-## Making Echoes
+## Early Days
+
+Telling a build from generated terrain is still being tuned: expect the odd ruin that is a scrap of a village rather than anything you built, and the odd build that is missed.
+
+## For server owners
+
+### Server-side Only
+
+Unlike the rest of this suite, Past Echos needs no Pandorical. The ruins are ordinary blocks, so players join with an unmodded game. Install it on the server, or in a single-player game's mods folder.
+
+### Making Echoes
 
 The ruins come from the `past-echos` command-line tool, which reads old worlds on your own machine. Making them takes three steps, and installing them a fourth.
 
@@ -52,11 +62,11 @@ Downloads Mojang's server for the version that made the world, runs it to regene
 past-echos extract ~/old-saves/MyWorld
 ```
 
-Sorts the diff into player work and the noise any regeneration has (trees, ore and lakes never grow back quite the same), and cuts each piece of work out of the saved world with the ground around it. It prints each echo's size and where it stood, and writes `echoes.gz` into the diff folder.
+Sorts the diff into player work and the noise any regeneration has (trees, ore and lakes never grow back quite the same), and cuts each piece of work out of the saved world with the ground around it. It prints each echo's size and where it stood, and writes `echoes.gz` into the diff folder. Look over what `extract` prints before installing a world's echoes.
 
 **4. Install them.** Copy the diff folder, or just its `echoes.gz`, into the `past-echos` folder beside the server's `mods` folder. The server makes that folder on its first start, and reads every `echoes.gz` under it, at any depth, each time it starts. Take a file away and ruins from it that have not been generated yet place nothing; ruins already standing stay.
 
-## The Tool
+### The Tool
 
 The `past-echos` tool is in this repository's `preprocessor` folder and needs Java 25. Build it with:
 
@@ -66,18 +76,10 @@ The `past-echos` tool is in this repository's `preprocessor` folder and needs Ja
 
 and run it as `preprocessor/build/install/past-echos/bin/past-echos`.
 
-## Server-side Only
-
-Unlike the rest of this suite, Past Echos needs no Pandorical. The ruins are ordinary blocks, so players join with an unmodded game. Install it on the server, or in a single-player game's mods folder.
-
-## Early Days
-
-This is 0.1. Telling a build from generated terrain is the hard part, and it is still being tuned: expect the odd ruin that is a scrap of a village rather than anything you built, and the odd build that is missed. Look over what `extract` prints before installing a world's echoes.
-
-## Development
+### Development
 
 How the extractor tells builds from noise, and the measurements behind it, are in [preprocessor/experiments/FINDINGS.md](preprocessor/experiments/FINDINGS.md).
 
-## License
+### License
 
 MIT, see [LICENSE](LICENSE).
