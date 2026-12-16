@@ -4,6 +4,10 @@
   ],
   "group": "The world",
   "versions": {
+    "0.1.6": [
+      "The first time you find a past build's ruins a Pandorical player sees them named Weathered Ruins, where it said Echo.",
+      "Its page in the mod menu shows its readme, which the jar had left out."
+    ],
     "0.1.4": [
       "A Pandorical player's first visit to an echo plays a two-note phrase that fades back like an echo of itself, in place of the plain chime."
     ],
