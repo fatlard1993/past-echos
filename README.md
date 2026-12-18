@@ -4,6 +4,8 @@
 
 What you built in your old worlds turns up in the new one as weathered ruins: your first house, a friend's tower, the farm from years ago, standing half-fallen in a field.
 
+![A stone cottage on a grassy hillside, weathered as an echo is placed: mossy and cracked walls, holes in the roof, most of its glass gone](screenshots/ruin.jpg)
+
 Point its preprocessor at your old saves and it finds what players built, by comparing each world against untouched terrain grown from the same seed. It cuts those builds out, and the mod scatters them through land the new world has not generated yet.
 
 ## In the world
