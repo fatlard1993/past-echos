@@ -1,5 +1,7 @@
 # Past Echos
 
+<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/past-echos"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Listed on ender index" height="20"></a>
+
 What you built in your old worlds turns up in the new one as weathered ruins: your first house, a friend's tower, the farm from years ago, standing half-fallen in a field.
 
 Point its preprocessor at your old saves and it finds what players built, by comparing each world against untouched terrain grown from the same seed. It cuts those builds out, and the mod scatters them through land the new world has not generated yet.
