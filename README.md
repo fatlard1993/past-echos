@@ -1,6 +1,6 @@
 # Past Echos
 
-<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/past-echos"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Listed on ender index" height="20"></a>
+<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/past-echos"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Get it on ender index"></a>
 
 What you built in your old worlds turns up in the new one as weathered ruins: your first house, a friend's tower, the farm from years ago, standing half-fallen in a field.
 
